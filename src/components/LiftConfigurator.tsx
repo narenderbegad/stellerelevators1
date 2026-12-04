@@ -42,7 +42,7 @@ const APP_CONFIGS: Record<AppKey, AppConfig> = {
   home: {
     key: 'home',
     label: 'Home / Villa Lift',
-    image: '/images/home-lift.jpg',
+    image: '/images/home-lift.webp',
     defaultDrive: 'MRL Gearless',
     capacities: ['272 kg (4 Persons)', '340 kg (5 Persons)', '408 kg (6 Persons)'],
     floors: ['G+1 (2 Stops)', 'G+2 (3 Stops)', 'G+3 (4 Stops)', 'G+4 (5 Stops)'],
@@ -55,7 +55,7 @@ const APP_CONFIGS: Record<AppKey, AppConfig> = {
   residential: {
     key: 'residential',
     label: 'Residential Tower Lift',
-    image: '/images/residential-lift.jpg',
+    image: '/images/residential-lift.webp',
     defaultDrive: 'MRL Gearless',
     capacities: [
       '408 kg (6 Persons)',
@@ -78,7 +78,7 @@ const APP_CONFIGS: Record<AppKey, AppConfig> = {
   hospital: {
     key: 'hospital',
     label: 'Hospital & Stretcher',
-    image: '/images/hospital-lift.jpg',
+    image: '/images/hospital-lift.webp',
     defaultDrive: 'MRL Gearless',
     capacities: [
       '1,020 kg (15 Persons / Stretcher)',
@@ -95,7 +95,7 @@ const APP_CONFIGS: Record<AppKey, AppConfig> = {
   goods: {
     key: 'goods',
     label: 'Goods / Freight Lift',
-    image: '/images/goods-lift.jpg',
+    image: '/images/goods-lift.webp',
     defaultDrive: 'Machine Room (MR)',
     capacities: ['1,000 kg (1 Ton)', '2,000 kg (2 Ton)', '3,000 kg (3 Ton)', '5,000 kg (5 Ton)'],
     floors: ['G+1 (2 Stops)', 'G+2 to G+4', 'G+5 to G+8'],
@@ -108,7 +108,7 @@ const APP_CONFIGS: Record<AppKey, AppConfig> = {
   automobile: {
     key: 'automobile',
     label: 'Automobile Car Lift',
-    image: '/images/automobile-lift.jpg',
+    image: '/images/automobile-lift.webp',
     defaultDrive: 'Electro-Hydraulic',
     capacities: ['3,000 kg (Sedan / Compact SUV)', '4,000 kg (Full-Size SUV)', '4,500 kg (EV / Luxury)'],
     floors: ['Basement to Ground (2 Stops)', 'B2 to G+2 (Up to 5 Stops)'],
@@ -121,7 +121,7 @@ const APP_CONFIGS: Record<AppKey, AppConfig> = {
   platform: {
     key: 'platform',
     label: 'Platform / Wheelchair',
-    image: '/images/engineering-mrl.jpg',
+    image: '/images/engineering-mrl.webp',
     defaultDrive: 'Electro-Hydraulic',
     capacities: ['250 kg (1 Wheelchair + Attendant)', '400 kg (Heavy Mobility)'],
     floors: ['Up to 3 m Rise (2 Stops)', 'Up to 6 m Rise (3 Stops)'],
@@ -374,7 +374,7 @@ export function LiftConfigurator({ onRequestQuote }: LiftConfiguratorProps) {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <img
-                    src="/images/steller-logo.png"
+                    src="/images/steller-logo.webp"
                     alt="Steller Elevators"
                     width={28}
                     height={24}

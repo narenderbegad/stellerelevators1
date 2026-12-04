@@ -67,7 +67,7 @@ export function AboutPage({ onOpenLeadModal }: AboutPageProps) {
             </div>
             <div className="lg:col-span-5">
               <img
-                src="/images/engineers-team.jpg"
+                src="/images/engineers-team.webp"
                 alt="Steller Elevators Senior Engineering Inspection"
                 width={600}
                 height={450}
@@ -105,7 +105,7 @@ export function AboutPage({ onOpenLeadModal }: AboutPageProps) {
                     {partner.badge}
                   </div>
                   <img
-                    src="/images/steller-logo.png"
+                    src="/images/steller-logo.webp"
                     alt="Steller Elevators"
                     width={36}
                     height={30}

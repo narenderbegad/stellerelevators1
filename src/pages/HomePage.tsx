@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import {
   BUYER_FAQS,
-  COMPANY_INFO,
   ELEVATOR_SERVICES,
   PARTNERS,
   SHOWCASE_PROJECTS,
@@ -26,6 +25,7 @@ import {
 } from '../data/stellerData';
 import type { LeadPreset } from '../components/LeadCaptureModal';
 import { LiftConfigurator } from '../components/LiftConfigurator';
+import { Reveal } from '../components/Reveal';
 
 interface HomePageProps {
   onOpenLeadModal: (preset?: LeadPreset) => void;
@@ -47,7 +47,7 @@ const SHAFT_STOPS: ShaftStop[] = [
     label: 'Sky Atrium',
     title: 'Panoramic Glass & Brass Dual Elevators',
     specLine: 'Gearless PMSM • 2.50 m/s • ±1.5 mm Leveling',
-    image: '/images/hero-elevator.jpg',
+    image: '/images/hero-elevator.webp',
     elevatorType: 'Residential Lift',
     carTopPercent: 10,
   },
@@ -56,7 +56,7 @@ const SHAFT_STOPS: ShaftStop[] = [
     label: 'ICU & Care',
     title: 'Antimicrobial Hospital & Stretcher Lifts',
     specLine: 'Up to 26 Persons • Zero-Jerk VVVF • Code-Blue',
-    image: '/images/hospital-lift.jpg',
+    image: '/images/hospital-lift.webp',
     elevatorType: 'Hospital & Stretcher Lift',
     carTopPercent: 36,
   },
@@ -65,7 +65,7 @@ const SHAFT_STOPS: ShaftStop[] = [
     label: 'Villa Home',
     title: 'Single-Phase Panoramic Home Lifts',
     specLine: '200 mm Low Pit • <48 dB Acoustic Cabin',
-    image: '/images/home-lift.jpg',
+    image: '/images/home-lift.webp',
     elevatorType: 'Home Lift',
     carTopPercent: 62,
   },
@@ -74,7 +74,7 @@ const SHAFT_STOPS: ShaftStop[] = [
     label: 'Auto & Cargo',
     title: 'Twin-Ram Hydraulic Car & Goods Lifts',
     specLine: 'Up to 5,000 kg • Drive-Through Parking Bay',
-    image: '/images/automobile-lift.jpg',
+    image: '/images/automobile-lift.webp',
     elevatorType: 'Automobile Lift',
     carTopPercent: 86,
   },
@@ -82,9 +82,59 @@ const SHAFT_STOPS: ShaftStop[] = [
 
 export function HomePage({ onOpenLeadModal }: HomePageProps) {
   const [stopIdx, setStopIdx] = useState(0);
+  const [autoCycle, setAutoCycle] = useState(true);
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [liftsCount, setLiftsCount] = useState(650);
+  const [yearsCount, setYearsCount] = useState(12);
+
+  // Subtle count-up animation for Hero KPIs on mount
+  useEffect(() => {
+    const start = performance.now();
+    const duration = 900;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setLiftsCount(Math.round(520 + 130 * eased));
+      setYearsCount(Math.round(6 + 6 * eased));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  // Preload all interactive switcher images silently so floor/series switches are instant (0ms lag)
+  useEffect(() => {
+    const urls = new Set<string>([
+      ...SHAFT_STOPS.map((s) => s.image),
+      ...ELEVATOR_SERVICES.map((s) => s.image),
+    ]);
+    urls.forEach((src) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+    });
+  }, []);
+
+  // Gentle auto-tour of the elevator shaft until user manually selects a floor
+  useEffect(() => {
+    if (!autoCycle) return;
+    const timer = window.setInterval(() => {
+      setStopIdx((prev) => (prev + 1) % SHAFT_STOPS.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [autoCycle]);
+
+  const handleSelectFloor = (idx: number) => {
+    setAutoCycle(false);
+    setStopIdx(idx);
+  };
 
   const activeStop = SHAFT_STOPS[stopIdx];
   const activeService = ELEVATOR_SERVICES[activeServiceIdx];
@@ -92,16 +142,15 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
 
   return (
     <div className="bg-[#050A12] text-white">
-      {/* 1. MONOLITHIC ARCHITECTURAL HERO WITH VERTICAL SHAFT SIMULATOR */}
+      {/* 1. MONOLITHIC ARCHITECTURAL HERO WITH LIVING VERTICAL SHAFT SIMULATOR */}
       <section className="relative overflow-hidden bg-[#050A12]">
-        {/* Architectural vertical laser shaft guide lines */}
         <div className="pointer-events-none absolute inset-0 mx-auto max-w-7xl">
           <div className="absolute left-8 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-white/8 to-transparent" />
           <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#C5A663]/15 to-transparent hidden lg:block" />
           <div className="absolute right-8 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-white/8 to-transparent" />
         </div>
         <div
-          className="pointer-events-none absolute -top-32 right-0 h-[600px] w-[600px] rounded-full opacity-25 blur-3xl"
+          className="animate-glow-breathe pointer-events-none absolute -top-32 right-0 h-[600px] w-[600px] rounded-full opacity-25 blur-3xl"
           style={{
             background:
               'radial-gradient(circle, rgba(27,101,137,0.85) 0%, rgba(197,166,99,0.28) 45%, transparent 72%)',
@@ -114,10 +163,11 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
             <div className="lg:col-span-6 space-y-8">
               <div className="inline-flex items-center gap-3">
                 <img
-                  src="/images/steller-logo.png"
-                  alt=""
+                  src="/images/steller-logo.webp"
+                  alt="Steller Elevators Emblem"
                   width={26}
                   height={22}
+                  decoding="async"
                   className="h-5 w-6 object-contain"
                 />
                 <span className="font-mono-tech text-[11px] uppercase tracking-[0.28em] text-[#DFC589]">
@@ -141,7 +191,7 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
               <div className="flex flex-wrap items-center gap-4">
                 <a
                   href="#configurator"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#C5A663] to-[#DFC589] px-7 py-4 text-sm font-extrabold text-slate-950 shadow-[0_0_32px_rgba(197,166,99,0.3)] hover:brightness-105 transition"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#C5A663] to-[#DFC589] px-7 py-4 text-sm font-extrabold text-slate-950 shadow-[0_0_32px_rgba(197,166,99,0.3)] hover:shadow-[0_0_44px_rgba(223,197,137,0.5)] hover:-translate-y-0.5 transition"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   Configure Your Lift
@@ -161,19 +211,19 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                 </button>
               </div>
 
-              {/* Clean Architectural Metrics */}
+              {/* Clean Animated Architectural Metrics */}
               <div className="flex flex-wrap items-center gap-x-9 gap-y-4 pt-6 border-t border-white/10">
                 <div>
-                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-white">
-                    {COMPANY_INFO.installationsCount}
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                    {liftsCount}+
                   </div>
                   <div className="font-mono-tech text-[10px] uppercase tracking-widest text-slate-400 mt-1">
                     Active Installations
                   </div>
                 </div>
                 <div>
-                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#DFC589]">
-                    {COMPANY_INFO.yearsExperience} Yrs
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#DFC589] tabular-nums">
+                    {yearsCount}+ Yrs
                   </div>
                   <div className="font-mono-tech text-[10px] uppercase tracking-widest text-slate-400 mt-1">
                     Since 2014
@@ -193,9 +243,10 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
             {/* Right 6 Columns: Kinetic Vertical Shaft & Cabin Viewport */}
             <div className="lg:col-span-6">
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 rounded-[2rem] border border-white/12 bg-gradient-to-b from-[#0A1624] to-[#050A12] p-3 shadow-[0_30px_90px_rgba(0,0,0,0.75)]">
-                {/* Tactile Elevator Floor Rail */}
-                <div className="order-2 sm:order-1 sm:col-span-3 relative flex flex-col justify-between rounded-2xl bg-[#040810] p-2.5 border border-white/5">
+                {/* Tactile Elevator Floor Rail with Laser Pulse */}
+                <div className="order-2 sm:order-1 sm:col-span-3 relative flex flex-col justify-between rounded-2xl bg-[#040810] p-2.5 border border-white/5 overflow-hidden">
                   <div className="hidden sm:block pointer-events-none absolute left-4 top-6 bottom-6 w-px bg-white/15" />
+                  <div className="hidden sm:block pointer-events-none absolute left-[15px] top-6 h-16 w-[3px] rounded-full bg-gradient-to-b from-transparent via-sky-400/75 to-transparent animate-shaft-scan" />
                   <div
                     className="hidden sm:block pointer-events-none absolute left-[11px] h-7 w-2.5 rounded-full bg-gradient-to-b from-[#DFC589] to-[#C5A663] shadow-[0_0_16px_rgba(223,197,137,0.9)] transition-all duration-700 ease-out"
                     style={{ top: `calc(${activeStop.carTopPercent}% - 12px)` }}
@@ -208,19 +259,24 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                         <button
                           key={stop.floorCode}
                           type="button"
-                          onClick={() => setStopIdx(idx)}
+                          onClick={() => handleSelectFloor(idx)}
                           className={`rounded-xl px-2.5 py-2.5 text-center sm:text-left transition cursor-pointer ${
                             active
                               ? 'bg-[#1B6589]/85 text-white ring-1 ring-[#C5A663]/60'
                               : 'text-slate-400 hover:bg-white/5 hover:text-white'
                           }`}
                         >
-                          <div
-                            className={`font-mono-tech text-xs font-bold ${
-                              active ? 'text-[#DFC589]' : 'text-slate-300'
-                            }`}
-                          >
-                            {stop.floorCode}
+                          <div className="flex items-center justify-center sm:justify-between gap-1">
+                            <span
+                              className={`font-mono-tech text-xs font-bold ${
+                                active ? 'text-[#DFC589]' : 'text-slate-300'
+                              }`}
+                            >
+                              {stop.floorCode}
+                            </span>
+                            {active && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            )}
                           </div>
                           <div className="text-[10px] truncate mt-0.5">{stop.label}</div>
                         </button>
@@ -229,14 +285,17 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                   </div>
                 </div>
 
-                {/* Unobstructed Cabin Showcase */}
+                {/* Unobstructed Cabin Showcase with Smooth Crossfade */}
                 <div className="order-1 sm:order-2 sm:col-span-9 relative aspect-[4/3] sm:aspect-[16/12] overflow-hidden rounded-2xl bg-[#040810]">
                   <img
+                    key={activeStop.image}
                     src={activeStop.image}
                     alt={activeStop.title}
                     width={1200}
                     height={900}
-                    className="h-full w-full object-cover transition duration-500"
+                    fetchPriority={stopIdx === 0 ? 'high' : 'auto'}
+                    decoding="async"
+                    className="h-full w-full object-cover animate-cabin-fade"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#040810] via-[#040810]/20 to-transparent" />
 
@@ -255,9 +314,9 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. BESPOKE INTERACTIVE ARCHITECTURAL SOLUTION STUDIO (Replaces Generic 4x2 Card Grid!) */}
+      {/* 2. BESPOKE INTERACTIVE ARCHITECTURAL SOLUTION STUDIO */}
       <section className="border-t border-white/10 bg-[#070E18] py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div>
               <span className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#DFC589]">
@@ -277,7 +336,7 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Left 5 Cols: Sleek Interactive Typographic Index (Zero Card Clutter) */}
+            {/* Left 5 Cols: Sleek Interactive Typographic Index */}
             <div className="lg:col-span-5 flex flex-col justify-between divide-y divide-white/10 border-y border-white/10">
               {ELEVATOR_SERVICES.map((svc, idx) => {
                 const isActive = idx === activeServiceIdx;
@@ -317,7 +376,7 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                     <ArrowRight
                       className={`h-4 w-4 shrink-0 transition-transform ${
                         isActive
-                          ? 'text-[#DFC589] translate-x-0.5'
+                          ? 'text-[#DFC589] translate-x-1'
                           : 'text-slate-600 group-hover:text-slate-300'
                       }`}
                     />
@@ -330,11 +389,14 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
             <div className="lg:col-span-7 flex flex-col justify-between overflow-hidden rounded-3xl border border-white/12 bg-[#040810] shadow-2xl">
               <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <img
+                  key={activeService.id}
                   src={activeService.image}
                   alt={activeService.title}
                   width={900}
                   height={560}
-                  className="h-full w-full object-cover transition duration-500"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover animate-cabin-fade"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#040810] via-[#040810]/25 to-transparent" />
                 <div className="absolute bottom-5 left-6 right-6">
@@ -403,12 +465,12 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 3. ASYMMETRICAL ARCHITECTURAL BENTO — ENGINEERING EDGE */}
       <section className="bg-[#F4F6F9] py-24 text-slate-900">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-14">
             <span className="font-mono-tech text-xs font-bold uppercase tracking-[0.24em] text-[#1B6589]">
               Tier-1 Engineering Standard
@@ -420,13 +482,15 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Tall Left Feature Image Panel */}
-            <div className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-[#050A12] text-white min-h-[420px] flex flex-col justify-end p-8 shadow-xl">
+            <div className="group lg:col-span-7 relative overflow-hidden rounded-3xl bg-[#050A12] text-white min-h-[420px] flex flex-col justify-end p-8 shadow-xl">
               <img
-                src="/images/engineering-mrl.jpg"
+                src="/images/engineering-mrl.webp"
                 alt="Gearless Permanent Magnet MRL Hoistway Engineering"
                 width={900}
                 height={675}
-                className="absolute inset-0 h-full w-full object-cover opacity-55"
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover opacity-55 group-hover:scale-105 transition duration-700 ease-out"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#050A12] via-[#050A12]/45 to-transparent" />
               <div className="relative z-10 max-w-lg">
@@ -452,7 +516,7 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
 
             {/* Right 2 Stacked Contrasting Architectural Panels */}
             <div className="lg:col-span-5 flex flex-col gap-6">
-              <div className="flex-1 rounded-3xl border border-slate-200 bg-white p-8 flex flex-col justify-between shadow-xs">
+              <div className="flex-1 rounded-3xl border border-slate-200 bg-white p-8 flex flex-col justify-between shadow-xs hover:shadow-lg transition">
                 <div>
                   <ShieldCheck className="h-8 w-8 text-[#1B6589]" />
                   <h3 className="mt-4 font-display text-2xl font-extrabold text-slate-950">
@@ -467,7 +531,7 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                 </div>
               </div>
 
-              <div className="flex-1 rounded-3xl bg-[#0F3C54] p-8 text-white flex flex-col justify-between shadow-lg">
+              <div className="flex-1 rounded-3xl bg-[#0F3C54] p-8 text-white flex flex-col justify-between shadow-lg hover:bg-[#134a68] transition">
                 <div>
                   <Clock className="h-8 w-8 text-[#DFC589]" />
                   <h3 className="mt-4 font-display text-2xl font-extrabold">
@@ -487,25 +551,27 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 4. INTERACTIVE LIFT CONFIGURATOR */}
       <LiftConfigurator onRequestQuote={onOpenLeadModal} />
 
-      {/* 5. CO-FOUNDERS COMMAND & EDITORIAL PROJECT SHOWCASE */}
+      {/* 5. CO-FOUNDERS COMMAND, TURNKEY PROCESS & CLIENT FAQS */}
       <section className="bg-white py-24 text-slate-900">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-24">
           {/* Two Managing Partners Editorial Spread */}
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          <Reveal className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <div className="overflow-hidden rounded-3xl shadow-2xl">
                 <img
-                  src="/images/engineers-team.jpg"
+                  src="/images/engineers-team.webp"
                   alt="Steller Elevators senior engineering inspection team"
                   width={600}
                   height={450}
-                  className="w-full object-cover aspect-[4/3]"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full object-cover aspect-[4/3] hover:scale-105 transition duration-700 ease-out"
                 />
               </div>
             </div>
@@ -527,7 +593,7 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                 {PARTNERS.map((partner) => (
                   <div
                     key={partner.id}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5"
+                    className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 hover:border-[#1B6589]/40 hover:shadow-md transition"
                   >
                     <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[#1B6589]">
                       {partner.badge}
@@ -570,10 +636,10 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                 ))}
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Interactive Featured Installations Split Showcase */}
-          <div className="rounded-3xl bg-[#050A12] p-6 sm:p-10 text-white">
+          <Reveal className="rounded-3xl bg-[#050A12] p-6 sm:p-10 text-white">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <div>
                 <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#DFC589]">
@@ -604,11 +670,14 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 overflow-hidden rounded-2xl aspect-[16/10]">
                 <img
+                  key={activeProject.id}
                   src={activeProject.image}
                   alt={activeProject.title}
                   width={800}
                   height={500}
-                  className="h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover animate-cabin-fade"
                 />
               </div>
               <div className="lg:col-span-6 space-y-4">
@@ -627,14 +696,14 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Client Voices */}
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+          <Reveal className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {TESTIMONIALS.map((item) => (
               <div
                 key={item.id}
-                className="rounded-2xl border border-slate-200 p-7 flex flex-col justify-between"
+                className="rounded-2xl border border-slate-200 p-7 flex flex-col justify-between hover:shadow-md transition"
               >
                 <div>
                   <Quote className="h-6 w-6 text-[#C5A663]/70 mb-4" />
@@ -652,10 +721,10 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                 </div>
               </div>
             ))}
-          </div>
+          </Reveal>
 
           {/* 4-Step Turnkey Installation Process */}
-          <div className="border-t border-slate-200 pt-20">
+          <Reveal className="border-t border-slate-200 pt-20">
             <div className="max-w-2xl mb-12">
               <span className="font-mono-tech text-xs font-bold uppercase tracking-[0.22em] text-[#1B6589]">
                 Transparent Turnkey Delivery
@@ -685,10 +754,10 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                 </div>
               ))}
             </div>
-          </div>
+          </Reveal>
 
           {/* Client-Focused Buyer FAQs (Aligned with Google FAQPage Schema) */}
-          <div className="border-t border-slate-200 pt-20">
+          <Reveal className="border-t border-slate-200 pt-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
               <div className="lg:col-span-4 space-y-3">
                 <span className="font-mono-tech text-xs font-bold uppercase tracking-[0.22em] text-[#1B6589]">
@@ -742,7 +811,7 @@ export function HomePage({ onOpenLeadModal }: HomePageProps) {
                 })}
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </div>

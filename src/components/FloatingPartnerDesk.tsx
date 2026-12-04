@@ -18,7 +18,7 @@ export function FloatingPartnerDesk({ onOpenLeadModal }: FloatingPartnerDeskProp
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-10 items-center justify-center rounded-lg bg-[#0F3C54] p-1.5 shrink-0">
                 <img
-                  src="/images/steller-logo.png"
+                  src="/images/steller-logo.webp"
                   alt="Steller Elevators"
                   width={304}
                   height={258}
@@ -103,7 +103,7 @@ export function FloatingPartnerDesk({ onOpenLeadModal }: FloatingPartnerDeskProp
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
         </span>
         <img
-          src="/images/steller-logo.png"
+          src="/images/steller-logo.webp"
           alt=""
           width={24}
           height={20}

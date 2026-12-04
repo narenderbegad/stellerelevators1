@@ -415,7 +415,7 @@ export function LeadCaptureModal({ open, onClose, preset }: LeadCaptureModalProp
         <div className="pr-8 flex items-start gap-3">
           <div className="hidden sm:flex h-12 w-14 items-center justify-center rounded-xl bg-[#0F3C54] p-2 ring-1 ring-[#C5A663]/40 shrink-0 mt-0.5">
             <img
-              src="/images/steller-logo.png"
+              src="/images/steller-logo.webp"
               alt="Steller Elevators"
               width={304}
               height={258}

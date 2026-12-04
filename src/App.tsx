@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -14,11 +14,22 @@ import {
 } from './components/LeadCaptureModal';
 import { FloatingPartnerDesk } from './components/FloatingPartnerDesk';
 import { HomePage } from './pages/HomePage';
-import { ServicesPage } from './pages/ServicesPage';
-import { TechnologiesPage } from './pages/TechnologiesPage';
-import { AmcPage } from './pages/AmcPage';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
+
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const TechnologiesPage = lazy(() =>
+  import('./pages/TechnologiesPage').then((m) => ({ default: m.TechnologiesPage }))
+);
+const AmcPage = lazy(() =>
+  import('./pages/AmcPage').then((m) => ({ default: m.AmcPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -35,6 +46,17 @@ function ScrollManager() {
   }, [pathname, hash]);
 
   return null;
+}
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center bg-[#050A12] text-slate-300">
+      <div className="flex items-center gap-3 font-mono-tech text-xs uppercase tracking-widest text-[#DFC589]">
+        <span className="h-2 w-2 rounded-full bg-[#DFC589] animate-ping" />
+        Loading Engineering View...
+      </div>
+    </div>
+  );
 }
 
 function AppShell() {
@@ -55,24 +77,26 @@ function AppShell() {
       <Navbar onOpenLeadModal={openLeadModal} />
 
       <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<HomePage onOpenLeadModal={openLeadModal} />} />
-          <Route
-            path="/services"
-            element={<ServicesPage onOpenLeadModal={openLeadModal} />}
-          />
-          <Route
-            path="/technologies"
-            element={<TechnologiesPage onOpenLeadModal={openLeadModal} />}
-          />
-          <Route path="/amc" element={<AmcPage onOpenLeadModal={openLeadModal} />} />
-          <Route
-            path="/about"
-            element={<AboutPage onOpenLeadModal={openLeadModal} />}
-          />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<HomePage onOpenLeadModal={openLeadModal} />} />
-        </Routes>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage onOpenLeadModal={openLeadModal} />} />
+            <Route
+              path="/services"
+              element={<ServicesPage onOpenLeadModal={openLeadModal} />}
+            />
+            <Route
+              path="/technologies"
+              element={<TechnologiesPage onOpenLeadModal={openLeadModal} />}
+            />
+            <Route path="/amc" element={<AmcPage onOpenLeadModal={openLeadModal} />} />
+            <Route
+              path="/about"
+              element={<AboutPage onOpenLeadModal={openLeadModal} />}
+            />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<HomePage onOpenLeadModal={openLeadModal} />} />
+          </Routes>
+        </Suspense>
       </main>
 
       <Footer />

@@ -19,10 +19,11 @@ export function BrandMark({ variant = 'dark', compact = false }: BrandMarkProps)
         }`}
       >
         <img
-          src="/images/steller-logo.png"
+          src="/images/steller-logo.webp"
           alt="Steller Elevators Crest"
-          width={304}
-          height={258}
+          width={180}
+          height={153}
+          decoding="async"
           className="h-full w-full object-contain drop-shadow-xs"
         />
       </div>
