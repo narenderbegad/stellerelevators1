@@ -1,0 +1,16 @@
+{
+  "name": "Steller Elevators",
+  "short_name": "Steller Lifts",
+  "description": "Precision Vertical Mobility — Home, Commercial, Hospital, Industrial Elevators & 24/7 AMC in Gujarat & India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050A12",
+  "theme_color": "#1B6589",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}
